@@ -1,0 +1,54 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: tariffs-app
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+    environment:
+      - YII_ENV=dev
+      - YII_DEBUG=1
+    networks:
+      - tariffs-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: tariffs-nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - tariffs-network
+
+  db:
+    image: mysql:8.0
+    container_name: tariffs-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tariffs
+      MYSQL_USER: tariffs
+      MYSQL_PASSWORD: tariffs
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - tariffs-network
+
+volumes:
+  dbdata:
+
+networks:
+  tariffs-network:
+    driver: bridge

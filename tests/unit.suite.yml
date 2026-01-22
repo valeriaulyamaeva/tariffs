@@ -1,0 +1,11 @@
+actor: UnitTester
+modules:
+  enabled:
+    - Asserts
+    - Yii2:
+        configFile: 'config/test.php'
+        part: [orm, email, fixtures]
+        cleanup: true
+        transaction: true
+settings:
+  bootstrap: _bootstrap.php
